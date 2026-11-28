@@ -12,6 +12,7 @@ in {
     home.packages = with pkgs; [ 
       galculator
       xournalpp
+      obsidian
     ];
 
     # Desktop entry for calculator
