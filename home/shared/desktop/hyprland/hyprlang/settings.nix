@@ -68,7 +68,7 @@ lib.mkIf (config.hyprland.configType == "hyprlang") {
         max_luminance = 400;
         sdrbrightness = 1.0;
         sdrsaturation = 1.0;
-        vrr = 3;
+        vrr = 2; # any fullscreen; 1 (always) risks OLED flicker on the desktop
       }
       {
         output = "desc:Iiyama North America PL2440HS 1179410502548";
