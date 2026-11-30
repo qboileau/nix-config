@@ -98,6 +98,7 @@ let
     # Tools
 
     - Prefer the built-in Read, Grep and Glob tools over shell commands for reading and searching files.
+    - `git commit` and `git tag` are GPG-signed, which only works outside the sandbox: run them with `dangerouslyDisableSandbox` directly. Never disable signing (`--no-gpg-sign`, `-c commit.gpgsign=false`).
   '';
   cliToolsInstructions = ''
     # System CLI Tool Replacements
@@ -138,6 +139,7 @@ let
     - Never change remote or cloud infrastructure yourself (`aws`, `gcloud`, `terraform apply`, `kubectl`/`helm` against a non-local cluster, `ssh` to a server…). Give me the exact command, I run it and paste the output back.
     - Read-only inspection of remote infrastructure needs my approval: expect a prompt and say why you need it.
     - Local Kubernetes clusters (k3d, kind, minikube, docker-desktop…) can be used freely with `kubectl`, `helm` and `flux`, always passing the target context explicitly (`kubectl --context <ctx>`, `helm --kube-context <ctx>`, `flux --context <ctx>`): the current context may point to a remote cluster. List contexts with `kubectl config get-contexts`; never switch it with `use-context`.
+    - To render or debug a chart without a cluster, use `helm template` (add `--debug` to see broken YAML), not `helm install/upgrade --dry-run`: dry-runs still connect to the cluster.
 
     ## Code style principles
 
@@ -177,6 +179,7 @@ in {
       claudeCode.enable = lib.mkEnableOption "Claude Code CLI, its `cclaude` sandbox and global CLAUDE.md" // { default = true; };
       claudeDesktop.enable = lib.mkEnableOption "Claude Desktop app";
       orca.enable = lib.mkEnableOption "Orca, an IDE for running parallel coding agents";
+      t3code.enable = lib.mkEnableOption "T3 Code, a desktop app for running coding agents";
     };
   };
 
@@ -274,7 +277,8 @@ in {
   {
     home.packages =
       lib.optional cfg.ai.claudeDesktop.enable llmAgents.claude-desktop
-      ++ lib.optional cfg.ai.orca.enable llmAgents.orca;
+      ++ lib.optional cfg.ai.orca.enable llmAgents.orca
+      ++ lib.optional cfg.ai.t3code.enable llmAgents.t3code-desktop;
   }
   ]);
 }
