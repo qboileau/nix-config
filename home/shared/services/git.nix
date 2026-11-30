@@ -55,11 +55,6 @@
       program = {
         pgp = "gpg";
       };
-      color = {
-        status = "always";
-        diff = "always";
-        branch = "always";
-      };
     };
 
     includes = [
@@ -72,12 +67,24 @@
         condition = "gitdir:${config.home.homeDirectory}/projects/perso/";
       }
       {
+        path = "${config.home.homeDirectory}/.config/git/personal";
+        condition = "hasconfig:remote.*.url:git@github.com:qboileau/**";
+      }
+      {
         path = "${config.home.homeDirectory}/.config/git/work";
         condition = "gitdir:${config.home.homeDirectory}/projects/work/";
       }
       {
         path = "${config.home.homeDirectory}/.config/git/conduktor";
         condition = "gitdir:${config.home.homeDirectory}/projects/conduktor/";
+      }
+      {
+        path = "${config.home.homeDirectory}/.config/git/conduktor";
+        condition = "hasconfig:remote.*.url:git@github.com:conduktor/**";
+      }
+      {
+        path = "${config.home.homeDirectory}/.config/git/conduktor";
+        condition = "hasconfig:remote.*.url:https://github.com/conduktor/**";
       }
     ];
   };
