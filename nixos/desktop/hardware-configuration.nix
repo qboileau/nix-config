@@ -46,10 +46,16 @@ in {
     options = [ "defaults" "nofail" ];
   };
 
-  fileSystems."/mnt/WD1To" = {
-    device = "/dev/disk/by-label/WD1To";
-    fsType = "ntfs3";
-    options = [ "defaults" "nofail" "windows_names" ];
+  fileSystems."/mnt/SSD_500" = {
+    device = "/dev/disk/by-label/SSD_500";
+    fsType = "ext4";
+    options = [ "defaults" "nofail" ];
+  };
+
+  fileSystems."/mnt/NVME_1000_1" = {
+    device = "/dev/disk/by-label/NVME_1000_1";
+    fsType = "ext4";
+    options = [ "defaults" "nofail" ];
   };
 
   swapDevices = [
