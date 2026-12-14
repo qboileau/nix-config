@@ -11,7 +11,7 @@
   in {
     settings = {
       # Enable flakes and new 'nix' command
-      experimental-features = "nix-command flakes";
+      experimental-features = [ "nix-command" "flakes" ];
       # Opinionated: disable global registry
       flake-registry = "";
       # Workaround for https://github.com/NixOS/nix/issues/9574
@@ -61,6 +61,8 @@
     config = {
       # Disable if you don't want unfree packages
       allowUnfree = true;
+      # checkov dependency; CVE-2024-23342 is a timing side channel upstream will not fix.
+      permittedInsecurePackages = [ "python3.14-ecdsa-0.19.2" ];
     };
   };
 }

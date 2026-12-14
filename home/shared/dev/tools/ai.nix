@@ -190,7 +190,14 @@ in {
       unstable.github-copilot-cli
       #unstable.mistral-vibe
       unstable.llama-cpp
-      oterm # unstable's depends on fastmcp-slim, marked broken there (2026-11)
+      # unstable's depends on fastmcp-slim, marked broken there (2026-11).
+      # Pre-seeded config: the 3 parallel completion generators race on creating it.
+      (oterm.overrideAttrs (old: {
+        postInstall = ''
+          export OTERM_DATA_DIR=$(mktemp -d)
+          echo '{}' > $OTERM_DATA_DIR/config.json
+        '' + old.postInstall;
+      }))
       unstable.lmstudio
       unstable.tgpt
       # unstable.aichat
@@ -249,8 +256,8 @@ in {
         autoshare = false;
         autoupdate = true;
       };
-      tui = {
-        theme = "opencode";
+      cli = {
+        theme.name = "opencode";
       };
     };
   }

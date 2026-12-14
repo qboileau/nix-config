@@ -96,9 +96,9 @@ in {
     ];
 
     # Enable SCX service https://wiki.cachyos.org/configuration/sched-ext/
-    services.scx = mkIf gaming.scx_lavd.enable {
+    services.scx-loader = mkIf gaming.scx_lavd.enable {
       enable = true;
-      scheduler = "scx_lavd"; # https://wiki.cachyos.org/configuration/sched-ext/#scx_lavd
+      config.default_sched = "scx_lavd"; # https://wiki.cachyos.org/configuration/sched-ext/#scx_lavd
     };
   };
 }

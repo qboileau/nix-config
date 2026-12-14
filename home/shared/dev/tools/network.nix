@@ -16,7 +16,7 @@ in {
       nss  # certutil
       mkcert
       apacheHttpd
-      teleport_17
+      teleport_18
     ];
   };
 }

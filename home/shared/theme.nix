@@ -15,13 +15,13 @@
 
     # extracted from https://github.com/nix-community/home-manager/blob/release-25.11/modules/misc/qt.nix#L25-L28
     libsForQt5.qtstyleplugins
-    kdePackages.qt6gtk2
 
     # Dark mode tools
     xdg-desktop-portal
   ];
 
   home.pointerCursor = {
+    enable = true;
     gtk.enable = true;
     x11.enable = true;
     package = pkgs.kdePackages.breeze-icons;
