@@ -14,13 +14,13 @@
     # Hardware and disk configuration
     ./hardware-configuration.nix
     ./disks.nix
-    
+
     # Shared modules
     ../shared
-    
+
     # Desktop environment
     ../shared/desktop/hyprland/system.nix
-    
+
     # Host-specific modules
     ../shared/gaming
 
@@ -44,7 +44,7 @@
   #   resolution = "2256x1504"; # Adjust to your display
   #   timeout = 5;
   # };
-  boot.plymouth.enable = true; 
+  boot.plymouth.enable = true;
 
   # Configure networking for work laptop
   networking = {
@@ -85,7 +85,7 @@
       obs-studio-plugins.wlrobs
     ];
   };
-  
+
   environment.pathsToLink = [ "/share/bash-completion" ]; # needed for bash completion
 
 
@@ -115,8 +115,8 @@
 
 
   # Custom options
-  gaming = { 
-    enable = false;
+  gaming = {
+    enable = true;
     vr.enable = false;
     amd.enable = true;
     emulators.enable = false;
@@ -134,7 +134,7 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "25.11"; 
+  system.stateVersion = "25.11";
   #system.autoUpgrade.enable = true;
   #system.autoUpgrade.channel = "https://channels.nixos.org/nixos-25.11";
 
