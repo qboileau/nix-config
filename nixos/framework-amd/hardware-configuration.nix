@@ -82,6 +82,6 @@
 
   # Framework-specific firmware update
   services.libinput.enable = true;
-  services.touchegg.enable = true;
+  services.touchegg.enable = false; # X11-only actions; Hyprland handles gestures natively
 
 }

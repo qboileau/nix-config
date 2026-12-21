@@ -86,7 +86,6 @@
   hyprland.layout = "dwindle";
   hyprland.autolock.enable = true;
   hyprland.autostart = [
-    "touchegg"
   ];
 
   # Background deamon

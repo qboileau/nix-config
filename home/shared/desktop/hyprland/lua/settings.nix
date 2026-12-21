@@ -209,6 +209,8 @@ lib.mkIf (config.hyprland.configType == "lua") {
           natural_scroll = false;
         };
       };
+
+      gestures.workspace_swipe_create_new = true;
     }
     // lib.optionalAttrs (config.hyprland.layout == "hy3") {
       plugin.hy3 = {
@@ -240,6 +242,16 @@ lib.mkIf (config.hyprland.configType == "lua") {
       { leaf = "fade";       enabled = true; speed = 4; bezier = "default"; }
       { leaf = "windows";    enabled = true; speed = 3; bezier = "default"; style = "popin 80%"; }
       { leaf = "workspaces"; enabled = true; speed = 2; bezier = "default"; style = "slide"; }
+    ];
+
+    # https://wiki.hypr.land/Configuring/Advanced-and-Cool/Gestures/
+    # 2-finger swipes are left alone: libinput reserves them for scrolling.
+    gesture = [
+      { fingers = 3; direction = "horizontal"; action = "workspace"; }
+      { fingers = 3; direction = "up";         action = "fullscreen"; }
+      { fingers = 3; direction = "down";       action = "float"; }
+      { fingers = 4; direction = "vertical";   action = "special"; workspace_name = "magic"; }
+      { fingers = 4; direction = "pinch";      action = "close"; }
     ];
 
     # hl.env(NAME, VALUE) — _args turns an attribute into a multi-argument call.
