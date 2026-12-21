@@ -103,7 +103,7 @@ lib.mkIf (config.hyprland.configType == "lua") {
         vrr = 2; # any fullscreen; 1 (always) risks OLED flicker on the desktop
       }
       {
-        output = "desc:Iiyama North America PL2440HS 1179410502548";
+        output = "desc:iiyama Corporation PL2440HS 1179410502548";
         mode = "1920x1080";
         position = "auto-up";
         scale = 1;
