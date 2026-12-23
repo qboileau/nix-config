@@ -207,6 +207,9 @@ lib.mkIf (config.hyprland.configType == "lua") {
 
         touchpad = {
           natural_scroll = false;
+          # Button = finger count (1 left, 2 right, 3 middle) instead of bottom-corner areas,
+          # so mod + 2-finger click-and-hold hits the mouse:273 resize bind.
+          clickfinger_behavior = true;
         };
       };
 
