@@ -78,6 +78,7 @@ in {
     hardware.steam-hardware.enable = true;
 
     environment.systemPackages = with pkgs.unstable; [
+        pkgs.local.steamless-controller # Steam Controller as a gamepad without Steam, udev access via steam-hardware
         protonup-qt
         vulkan-tools
         vulkan-loader

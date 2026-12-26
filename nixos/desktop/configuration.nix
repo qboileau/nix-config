@@ -11,13 +11,13 @@
   imports = [
     # Hardware configuration
     ./hardware-configuration.nix
-    
+
     # Shared modules
     ../shared
-    
+
     # Desktop environment
     ../shared/desktop/hyprland/system.nix
-    
+
     # Host-specific modules
     ../shared/gaming
     ../shared/services/printing
@@ -97,7 +97,7 @@
   services.printing.canonMP620.enable = true;
 
   # Custom options
-  gaming = { 
+  gaming = {
     enable = true;
     vr.enable = true;
     amd.enable = true;
