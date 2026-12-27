@@ -30,22 +30,17 @@ nix eval .#nixosConfigurations.#hostname.config.networking.hostName
 ### Upgrade channel
 
 
-1. Add new channel
+1. Bump the `nixpkgs` and `home-manager` release branches in `flake.nix`, then run
 ```
-sudo nix-channel --add https://channels.nixos.org/nixos-25.11 nixos
-```
-
-2. Then update input in flake and run
-```
-nix flake update
+nix flake update nixpkgs home-manager
 ```
 
-3. Test update
+2. Test update
 ```
-sudo nixos-rebuild test --upgrade --flake ".#${HOSTNAME}" --use-remote-sudo
-``` 
+make test-system
+```
 
-4. Switch update
+3. Switch update
 ```
-sudo nixos-rebuild switch --upgrade --flake ".#${HOSTNAME}" --use-remote-sudo -p update-25.11
-``` 
+make update-system TAG=update-26.11
+```

@@ -76,6 +76,7 @@
   editors.vscode.enable = true;
   editors.intellij.enable = true;
   editors.zed.enable = true;
+  hyprland.configType = "lua";
   hyprland.autolock.enable = true;
   hyprland.autostart = [];
 
