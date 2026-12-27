@@ -69,7 +69,7 @@ in
         default = "dwindle";
         description = ''
           Tiling layout. "dwindle" is Hyprland's built-in automatic split layout, driven by the
-          i3-like focus/move helper (./lua/i3move.lua, or pkgs/hypr-i3-move under hyprlang).
+          i3-like focus/move helper (./i3move.lua).
           "hy3" is the hy3 plugin: manual i3/sway-style tiling with real tab groups.
 
           Selecting hy3 swaps the whole arrow-key bind set AND pulls in the plugin, which is
@@ -80,34 +80,13 @@ in
           nixpkgs then cannot block a system update while you are on dwindle.
         '';
       };
-      configType = lib.mkOption {
-        type = lib.types.enum [
-          "hyprlang"
-          "lua"
-        ];
-        default = "hyprlang";
-        description = ''
-          Which config format to generate for Hyprland itself. "hyprlang" writes
-          hyprland.conf from ./hyprlang, "lua" writes hyprland.lua from ./lua. The two are
-          kept in sync so this is a straight swap; hyprlang is removed in Hyprland 0.57.
-
-          NOTE hyprland.lua takes priority over hyprland.conf, so a leftover hyprland.lua
-          in ~/.config/hypr keeps winning after switching back — remove it by hand.
-
-          Verify before switching sessions, a lua error voids the ENTIRE config:
-            Hyprland --verify-config -c "$(nix build --no-link --print-out-paths \
-              '.#nixosConfigurations.desktop.config.home-manager.users.qboileau.xdg.configFile."hypr/hyprland.lua".source')"
-        '';
-      };
     };
   };
 
   imports = [
     # inputs.hyprland.nixosModules.default
-    ./hyprlang/settings.nix
-    ./hyprlang/binds.nix
-    ./lua/settings.nix
-    ./lua/binds.nix
+    ./settings.nix
+    ./binds.nix
     ./hypridle.nix
     ./hyprlock.nix
     ./hyprpaper.nix
@@ -118,7 +97,6 @@ in
     ./satty.nix
     ./../dunst.nix
     #./rules.nix
-    #./settings.nix
     #./smartgaps.nix
   ];
 
@@ -157,11 +135,7 @@ in
       # inputs.hyprqt6engine.packages.${pkgs.stdenv.hostPlatform.system}.hyprqt6engine
       kdePackages.qt6ct
       rose-pine-hyprcursor
-    ]
-    # i3-like focus/move for the dwindle binds. Only the hyprlang binds shell out to it; the
-    # lua ones use ./lua/i3move.lua in-process, since a lua config rejects the legacy
-    # `dispatch movefocus l` strings this binary sends. Retire it along with hyprlang.
-    ++ lib.optional (config.hyprland.configType == "hyprlang") pkgs.local.hypr-i3-move;
+    ];
 
     programs.kitty.enable = true; # required for the default Hyprland config
     services.hyprpolkitagent.enable = true;
@@ -188,8 +162,8 @@ in
       systemd.enable = true;
       xwayland.enable = true;
 
-      # Settings/binds for the selected format come from ./hyprlang or ./lua.
-      configType = config.hyprland.configType;
+      # Explicit because home-manager defaults to hyprlang for our older stateVersions.
+      configType = "lua";
       # Hyprland + plugins both come from hyprPkgs (see the let block) so they are guaranteed to
       # be the same build. To fall back to 0.54.3 for the RDNA4 bug, point hyprPkgs at
       # hyprland054 instead of editing these lines; that keeps hy3 in step automatically.
@@ -199,10 +173,9 @@ in
       portalPackage = xdph // { override = _: xdph; };
       # Only loaded when actually selected — see the hyprland.layout option. Plugins load at
       # compositor start, so switching layout needs a Hyprland restart, not a reload.
-      # hyprlang only: under lua, home-manager's `hyprctl plugin load` start hook no longer
-      # leaves hy3 loaded on 0.57; the config has to declare it with hl.plugin.load instead.
-      plugins = lib.optional (usingHy3 && config.hyprland.configType == "hyprlang") hy3Pkg;
-      settings = lib.mkIf (usingHy3 && config.hyprland.configType == "lua") {
+      # Declared here rather than through `plugins`: home-manager's `hyprctl plugin load` start
+      # hook no longer leaves hy3 loaded on 0.57.
+      settings = lib.mkIf usingHy3 {
         "plugin.load" = "${hy3Pkg}/lib/libhy3.so";
       };
     };

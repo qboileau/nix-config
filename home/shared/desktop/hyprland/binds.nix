@@ -1,9 +1,3 @@
-# Keybinds in the lua format. Port of ../hyprlang/binds.nix; switch with `hyprland.configType`.
-#
-# Key syntax differs from hyprlang: "MOD, KEY, dispatcher, args" becomes
-# hl.bind("MOD + KEY", hl.dsp.<dispatcher>(<args>)) — mods joined with "+" and listed first.
-# The bind* variants are options instead of separate keys: bindm -> {mouse}, bindl -> {locked},
-# bindel -> {locked, repeating}.
 {config, pkgs, lib, ...} :
 let
   inherit (lib.generators) mkLuaInline;
@@ -25,8 +19,10 @@ let
 
   exec = cmd: "hl.dsp.exec_cmd(${toLua cmd})";
 
+  zoomBy = factor: ''function() hl.config({ cursor = { zoom_factor = math.max(1, hl.get_config("cursor.zoom_factor") * ${toLua factor}) } }) end'';
+
   # hy3's lua functions live under hl.plugin.hy3, which only exists once the plugin has been
-  # loaded — and hl.plugin.load (see ../default.nix) loads it only after this file has been
+  # loaded — and hl.plugin.load (see ./default.nix) loads it only after this file has been
   # evaluated. Referencing hl.plugin.hy3.* at the top level would therefore index nil, so
   # wrap each one in a function: hl.bind also accepts a callback, resolved at keypress time.
   hy3 = call: "function() hl.dispatch(hl.plugin.hy3.${call}) end";
@@ -37,8 +33,16 @@ let
   # takes the visible window, whereas hy3:kill_active acts on the node.
   kill = if usingHy3 then hy3 "kill_active()" else "hl.dsp.window.close()";
 
-  # Layout-agnostic, so both bind sets need them — they used to live only in dwindle-bind, which
-  # meant switching to hy3 silently dropped all four.
+  moveToWorkspace = n:
+    if usingHy3
+    then hy3 ''move_to_workspace("${toString n}")''
+    else "hl.dsp.window.move({ workspace = ${toString n} })";
+
+  workspace-bind = lib.concatMap (n: let key = toString (lib.mod n 10); in [
+    (bind "${mod} + ${key}" "hl.dsp.focus({ workspace = ${toString n} })")
+    (bind "${mod} + SHIFT + ${key}" (moveToWorkspace n))
+  ]) (lib.range 1 10);
+
   workspace-to-monitor-bind = map (d: bind "CTRL + ${mod} + SHIFT + ${d}" ''hl.dsp.workspace.move({ monitor = "${builtins.substring 0 1 d}" })'') [
     "right"
     "left"
@@ -67,8 +71,8 @@ let
     (bind "${mod} + SHIFT + minus" ''hl.dsp.window.move({ workspace = "special:magic" })'')
 
     # Zoom
-    (bind "${mod} + SHIFT + CTRL + mouse_down" (exec "hyprctl -q keyword cursor:zoom_factor $(hyprctl getoption cursor:zoom_factor -j | jq '.float * 1.2')"))
-    (bind "${mod} + SHIFT + CTRL + mouse_up" (exec "hyprctl -q keyword cursor:zoom_factor $(hyprctl getoption cursor:zoom_factor -j | jq '(.float * 0.8) | if . < 1 then 1 else . end')"))
+    (bind "${mod} + SHIFT + CTRL + mouse_down" (zoomBy 1.2))
+    (bind "${mod} + SHIFT + CTRL + mouse_up" (zoomBy 0.8))
   ];
 
   #https://git.outfoxxed.me/outfoxxed/nixnew/src/branch/master/modules/hyprland/hyprland.conf
@@ -107,18 +111,7 @@ let
     # move_window(..., visible). Those are deliberately dropped: they collide with the
     # workspace-to-monitor binds above (same modmask+key, just written in a different order),
     # and Hyprland silently keeps only one — --verify-config does not report duplicates.
-  ] ++ (builtins.concatLists (builtins.genList (
-      x: let
-        ws = let
-          c = (x + 1) / 10;
-        in
-          builtins.toString (x + 1 - (c * 10));
-      in [
-        (bind "${mod} + ${ws}" "hl.dsp.focus({ workspace = ${toString (x + 1)} })")
-        (bind "${mod} + SHIFT + ${ws}" (hy3 ''move_to_workspace("${toString (x + 1)}")''))
-      ]
-    )
-    10));
+  ];
 
   dwindle-bind = [
     # Move focus with mod + arrow keys
@@ -134,23 +127,12 @@ let
     (bind "${mod} + SHIFT + down" ''i3move.move("d")'')
 
     (bind "${mod} + G" "hl.dsp.group.toggle()")
-  ] ++ (builtins.concatLists (builtins.genList (
-      x: let
-        ws = let
-          c = (x + 1) / 10;
-        in
-          builtins.toString (x + 1 - (c * 10));
-      in [
-        (bind "${mod} + ${ws}" "hl.dsp.focus({ workspace = ${toString (x + 1)} })")
-        (bind "${mod} + SHIFT + ${ws}" "hl.dsp.window.move({ workspace = ${toString (x + 1)} })")
-      ]
-    )
-    10));
+  ];
 
   final-bind =
-    base-bind ++ workspace-to-monitor-bind ++ (if usingHy3 then hy3-bind else dwindle-bind);
+    base-bind ++ workspace-bind ++ workspace-to-monitor-bind ++ (if usingHy3 then hy3-bind else dwindle-bind);
 in
-lib.mkIf (config.hyprland.configType == "lua") {
+{
   # hy3 does its own group-aware focus/move, so the helper is dwindle-only.
   # Still deployed to ~/.config/hypr for editor tooling and `hyprctl repl`.
   xdg.configFile."hypr/i3move.lua" = lib.mkIf (!usingHy3) { source = ./i3move.lua; };

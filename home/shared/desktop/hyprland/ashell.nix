@@ -4,12 +4,6 @@
 { pkgs, config, inputs, ... }:
 let
   enabled = config.hyprland.bar == "ashell";
-
-  # Same split as waybar.nix: `hyprctl dispatch` evaluates its argument as lua under a lua config.
-  quit =
-    if config.hyprland.configType == "lua"
-    then "hyprctl dispatch 'hl.dsp.exit()'"
-    else "hyprctl dispatch exit";
 in
 {
   programs.ashell = {
@@ -42,7 +36,7 @@ in
         interval = 5;
       };
 
-      media_player.max_title_length = 40;
+      media_player.max_text_length = 40;
 
       tempo = {
         clock_format = "%H:%M";
@@ -52,7 +46,7 @@ in
 
       settings = {
         lock_cmd = "hyprlock";
-        logout_cmd = quit;
+        logout_cmd = "hyprctl dispatch 'hl.dsp.exit()'";
         shutdown_cmd = "systemctl poweroff";
         reboot_cmd = "systemctl reboot";
         suspend_cmd = "systemctl suspend";

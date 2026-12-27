@@ -71,7 +71,6 @@
   editors.vim.defaultEditor = true;
   editors.xed.enable = true;
   editors.vscode.enable = true;
-  hyprland.configType = "lua";
   hyprland.layout = "hy3";
   hyprland.bar = "ashell";
   hyprland.autolock.enable = false;

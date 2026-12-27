@@ -1,12 +1,12 @@
-# Hyprland settings in the lua format (-> ~/.config/hypr/hyprland.lua), the only format
-# Hyprland supports from 0.57 on. Port of ../hyprlang/settings.nix; switch with
-# `hyprland.configType`.
+# Hyprland settings (-> ~/.config/hypr/hyprland.lua).
 #
 # How home-manager renders this: every top-level attribute becomes an `hl.<name>(...)` call,
 # and a list generates one call per element. So the attribute names below are Hyprland's lua
 # API functions (hl.monitor, hl.config, hl.animation, hl.env, hl.window_rule, hl.on) — an
 # attribute that is not a real hl function is a lua error that aborts the WHOLE config, so
-# always run `Hyprland --verify-config -c <generated file>` before switching sessions.
+# always verify before switching sessions:
+#   Hyprland --verify-config -c "$(nix build --no-link --print-out-paths \
+#     '.#nixosConfigurations.<host>.config.home-manager.users.qboileau.xdg.configFile."hypr/hyprland.lua".source')"
 {config, lib, ...} :
 let
   inherit (lib.generators) mkLuaInline;
@@ -25,12 +25,9 @@ let
     "systemctl --user import-environment QT_QPA_PLATFORMTHEME"
   ] ++ config.hyprland.autostart;
 
-  # hyprlang's `exec-once` has no lua counterpart; autostart hangs off the start event.
-  #
-  # ORDERING: home-manager appends its own hyprland.start hook (dbus activation +
-  # hyprland-session.target) AFTER this one, whereas in hyprlang it
-  # emitted that as the FIRST exec-once. Harmless here only because the list below runs its
-  # own dbus-update-activation-environment; keep those lines if you reshuffle autostart.
+  # home-manager appends its own hyprland.start hook (dbus activation + hyprland-session.target)
+  # AFTER this one. Harmless only because the list above runs its own
+  # dbus-update-activation-environment; keep those lines if you reshuffle autostart.
   startHook = ''
     function()
     ${lib.concatMapStrings (cmd: "  hl.exec_cmd(${toLua cmd})\n") autostart}end'';
@@ -65,10 +62,9 @@ let
     ELECTRON_OZONE_PLATFORM_HINT = "auto"; # https://www.electronjs.org/docs/latest/api/environment-variables
   };
 in
-lib.mkIf (config.hyprland.configType == "lua") {
+{
   wayland.windowManager.hyprland.settings = {
     # See https://wiki.hypr.land/Configuring/Basics/Monitors/
-    # Same field names as hyprlang's monitorv2, one hl.monitor() call per entry.
     monitor = [
       {
         output = "eDP-1";
@@ -111,7 +107,6 @@ lib.mkIf (config.hyprland.configType == "lua") {
       }
     ];
 
-    # Everything hyprlang set as a top-level section lives under one hl.config() call.
     # https://wiki.hypr.land/Configuring/Basics/Variables/
     config = {
       xwayland.force_zero_scaling = true;
@@ -120,7 +115,7 @@ lib.mkIf (config.hyprland.configType == "lua") {
         direct_scanout = 0; # disabled: =2 (auto) caused waybar + focused-window (e.g. VS Code) to flicker/go black on damage under Hyprland 0.55 on RDNA4 (RX 9070). Scanout is only a fullscreen-game latency optimization; off is safe.
         cm_enabled = true; # keep color management on so wide-gamut Philips colors are mapped correctly (off => oversaturated)
         cm_auto_hdr = 0; # DEBUG (RX 9070 / Hyprland 0.55 flicker): auto-promoting SDR content to HDR toggles the color pipeline on damage, flashing waybar + focused window black together. Was 1.
-        cm_sdr_eotf = "srgb"; # Treat unspecified as sRGB. hyprlang took the int 3; lua wants the string.
+        cm_sdr_eotf = "srgb"; # Treat unspecified as sRGB
       };
 
       general = {
@@ -128,7 +123,6 @@ lib.mkIf (config.hyprland.configType == "lua") {
         gaps_in = 1;
         gaps_out = 1;
         border_size = 1;
-        # hyprlang's dotted "col.active_border" keys are a nested table here.
         col = {
           inactive_border = "0xff444444";
           active_border = "0xffffffff";
@@ -168,7 +162,7 @@ lib.mkIf (config.hyprland.configType == "lua") {
       # hy3's own options.
       #
       # These are only known to Hyprland once hy3 has registered them, and hl.plugin.load
-      # (see ../default.nix) loads it after this file is first parsed. That works at
+      # (see ./default.nix) loads it after this file is first parsed. That works at
       # runtime because loading a plugin schedules a full config reload
       # (Hyprland src/plugins/PluginSystem.cpp:135), which re-applies everything below.
       #
@@ -239,7 +233,6 @@ lib.mkIf (config.hyprland.configType == "lua") {
       };
     };
 
-    # hyprlang "<leaf>, <enabled>, <speed>, <curve>[, <style>]" as a table.
     animation = [
       { leaf = "border";     enabled = true; speed = 2; bezier = "default"; }
       { leaf = "fade";       enabled = true; speed = 4; bezier = "default"; }
@@ -261,7 +254,6 @@ lib.mkIf (config.hyprland.configType == "lua") {
     env = lib.mapAttrsToList (name: value: { _args = [ name value ]; }) env;
 
     # https://wiki.hypr.land/Configuring/Basics/Window-Rules/
-    # Unlike hyprlang, one rule carries many effects, so same-match rules collapse.
     window_rule = [
       #https://wiki.hyprland.org/FAQ/#how-do-i-screenshot
       #https://ryanwise.me/blog/flameshot-on-hyprland/
@@ -296,9 +288,8 @@ lib.mkIf (config.hyprland.configType == "lua") {
       # Firefox videos windows
       { match = { class = "firefox"; title = "(Incrustation)(.*)"; }; float = true; }
 
-      # FIXME broken since forever, ported verbatim: nix eats the backslash so the title
-      # regex is really "^wind+$", and hyprland's RE2 rejects the "(?!" lookahead outright
-      # ("invalid perl operator"). Fix separately so hyprlang/lua stay behaviour-identical.
+      # FIXME never matches: nix eats the backslash so the title regex is really "^wind+$", and
+      # hyprland's RE2 rejects the "(?!" lookahead outright ("invalid perl operator").
       {
         match = { class = "^jetbrains-(?!toolbox)"; float = true; title = "^win\d+$"; };
         no_focus = true;

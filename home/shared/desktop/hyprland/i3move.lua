@@ -1,12 +1,7 @@
 -- i3-like directional focus/move for the dwindle layout: instead of jumping over a tabbed
 -- group, stepping into one walks through its members and only leaves at the far edge.
 --
--- In-process port of pkgs/hypr-i3-move (go). That binary drove Hyprland over the IPC socket
--- with `dispatch movefocus l`-style strings, which a lua config rejects: IPC dispatch became a
--- thin wrapper around hl.dispatch(<lua expr>) with no legacy-name path, and spawned processes
--- have stdout/stderr sent to /dev/null, so the failures were completely silent.
---
--- Loaded from its store path by the generated hyprland.lua (`dofile`, see ../lua/binds.nix)
+-- Loaded from its store path by the generated hyprland.lua (`dofile`, see ./binds.nix)
 -- and also deployed to ~/.config/hypr/i3move.lua. Editor tooling works here: ~/.config/hypr/.luarc.json
 -- (written by home-manager) points lua-ls at Hyprland's own stubs and declares `hl`.
 --
