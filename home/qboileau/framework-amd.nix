@@ -83,6 +83,7 @@
   editors.xed.enable = true;
   editors.zed.enable = true;
   hyprland.layout = "dwindle";
+  hyprland.bar = "ashell";
   hyprland.autolock.enable = true;
   hyprland.autostart = [
   ];
