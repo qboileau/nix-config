@@ -35,6 +35,7 @@ in {
       networking.wireguard.enable = true;
       services.tailscale.enable = true;
       programs.openvpn3.enable = true;
+      programs.localsend.enable = true;
 
       networking.networkmanager.plugins = with pkgs; [
         networkmanager-openvpn
