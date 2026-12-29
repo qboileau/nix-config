@@ -10,6 +10,7 @@
     ./security.nix
     ./media.nix
     ./files.nix
+    ./remote-desktop.nix
     ./browsers.nix
   ];
 }

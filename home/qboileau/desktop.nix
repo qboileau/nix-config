@@ -48,6 +48,7 @@
   apps.browsers.firefox.enable = true;
   apps.browsers.brave.enable = true;
   apps.files.filezilla.enable = true;
+  apps.remoteDesktop.rustdesk.enable = true;
   
   # Tools
   tools.monitoring.enable = true;
