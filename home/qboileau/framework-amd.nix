@@ -43,6 +43,7 @@
   apps.media.spotify.enable = true;
   apps.media.qbz.enable = true;
   apps.media.mpv.enable = true;
+  apps.remoteDesktop.rustdesk.enable = true;
 
   # Tools
   tools.monitoring.enable = true;
