@@ -65,6 +65,7 @@
   services.blueman.enable = true;
 
   powerManagement.enable = true;
+  services.upower.enable = true;
   # nixos-hardware sets power-profiles-daemon to true by default; override to use auto-cpufreq instead
   services.power-profiles-daemon.enable = false;
   services.tlp.enable = false; # disable TLP to avoid conflicts with auto-cpufreq and for it's poor performance on AMD systems with amd_pstate=active via EPP
