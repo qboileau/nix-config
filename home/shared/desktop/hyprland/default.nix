@@ -139,6 +139,7 @@ in
 
     programs.kitty.enable = true; # required for the default Hyprland config
     services.hyprpolkitagent.enable = true;
+    services.blueman-applet.enable = true;
 
     # NOTE: Do NOT start ksecretd as a systemd user service here.
     #
