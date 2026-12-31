@@ -25,6 +25,21 @@ in {
       home.packages = with pkgs; [ 
         synology-drive-client
       ];
+
+      systemd.user.services.synology-drive = {
+        Unit = {
+          Description = "Synology Drive client";
+          PartOf = [ "graphical-session.target" ];
+          After = [ "graphical-session.target" "tray.target" ];
+        };
+        Service = {
+          # The launcher script backgrounds the app and exits: track the whole cgroup, not a guessed PID.
+          Type = "forking";
+          GuessMainPID = false;
+          ExecStart = "${lib.getExe' pkgs.synology-drive-client "synology-drive"} start";
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
     })
     
     (lib.mkIf cfg.tailscale.enable {

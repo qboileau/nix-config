@@ -51,6 +51,7 @@
 
   # Services
   services.cloudSync.dropbox.enable = true;
+  services.cloudSync.synology.enable = true;
 
   # Dev tools - full profile for work laptop
   # Languages
