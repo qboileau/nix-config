@@ -13,7 +13,7 @@ in
     enableClamAv = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Enable ClamAV antivirus daemon";
+      description = "Enable the ClamAV antivirus daemon and its ClamUI GUI";
     };
     enableFingerprintAuth = lib.mkOption {
       type = lib.types.bool;
@@ -137,6 +137,20 @@ in
       environment.systemPackages = with pkgs; [
         clamav
       ];
+
+      # Not in nixpkgs. Runs the host's ClamAV; its admin actions (editing the config, updating
+      # signatures) need /usr/bin/pkexec, so they don't work here: both are managed above.
+      home-manager.users = lib.genAttrs hostUsers (_: {
+        services.flatpak = {
+          enable = true;
+          packages = [
+            {
+              appId = "io.github.linx_systems.ClamUI";
+              origin = "flathub";
+            }
+          ];
+        };
+      });
     })
 
     # 1Password (GUI + CLI). Tracks unstable because 1Password force-updates the
