@@ -14,8 +14,6 @@ let
 
   autostart = [
     "systemctl --user start hyprpolkitagent"
-    # services.dropbox runs a separate instance (HOME=~/.dropbox-hm), not linked on framework-amd: this one does the sync.
-    "dropbox start"
     #https://gist.github.com/brunoanc/2dea6ddf6974ba4e5d26c3139ffb7580#editing-the-configuration-file
     "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
     # https://wiki.hypr.land/Hypr-Ecosystem/xdg-desktop-portal-hyprland/#share-picker-doesnt-use-the-system-theme

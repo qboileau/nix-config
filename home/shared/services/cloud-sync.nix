@@ -1,6 +1,20 @@
 {pkgs, config, lib, ...} :
 let
   cfg = config.services.cloudSync;
+
+  # Both launchers background the app and exit: track the whole cgroup, not a guessed PID.
+  trayApp = description: service: {
+    Unit = {
+      Description = description;
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" "tray.target" ];
+    };
+    Service = {
+      Type = "forking";
+      GuessMainPID = false;
+    } // service;
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
 in {
   options = {
     services.cloudSync = {
@@ -18,7 +32,13 @@ in {
 
   config = lib.mkMerge [
     (lib.mkIf cfg.dropbox.enable {
-      services.dropbox.enable = true;
+      home.packages = [ pkgs.dropbox-cli ];
+
+      # Not home-manager's services.dropbox: it hard-codes HOME=~/.dropbox-hm and hides the tray icon.
+      systemd.user.services.dropbox = trayApp "Dropbox" {
+        ExecStart = "${lib.getExe pkgs.dropbox-cli} start -i";
+        ExecStop = "${lib.getExe pkgs.dropbox-cli} stop";
+      };
     })
     
     (lib.mkIf cfg.synology.enable {
@@ -26,19 +46,8 @@ in {
         synology-drive-client
       ];
 
-      systemd.user.services.synology-drive = {
-        Unit = {
-          Description = "Synology Drive client";
-          PartOf = [ "graphical-session.target" ];
-          After = [ "graphical-session.target" "tray.target" ];
-        };
-        Service = {
-          # The launcher script backgrounds the app and exits: track the whole cgroup, not a guessed PID.
-          Type = "forking";
-          GuessMainPID = false;
-          ExecStart = "${lib.getExe' pkgs.synology-drive-client "synology-drive"} start";
-        };
-        Install.WantedBy = [ "graphical-session.target" ];
+      systemd.user.services.synology-drive = trayApp "Synology Drive client" {
+        ExecStart = "${lib.getExe' pkgs.synology-drive-client "synology-drive"} start";
       };
     })
     

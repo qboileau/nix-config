@@ -88,7 +88,6 @@
   # Background deamon
   #nm-applet
   services.network-manager-applet.enable = true;
-  services.dropbox.enable = true;
   services.kdeconnect.enable = true;
   services.kdeconnect.indicator = true;
 
